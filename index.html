@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Watch & Earn</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        :root {
+            --primary: #4F46E5;
+            --primary-dark: #3730A3;
+            --secondary: #8B5CF6;
+            --background: #F3F4F6;
+            --surface: #FFFFFF;
+            --text-main: #111827;
+            --text-muted: #6B7280;
+            --success: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --whatsapp: #25D366;
+            --whatsapp-dark: #128C7E;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-main);
+            overflow-x: hidden;
+            padding-bottom: 80px;
+        }
+
+        /* Branding Banner */
+        .branding-banner {
+            background: linear-gradient(135deg, var(--whatsapp-dark), var(--whatsapp));
+            color: white;
+            padding: 12px 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .branding-banner:active { transform: scale(0.98); }
+        .branding-banner .tagline { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.9; }
+        .branding-banner .title { font-size: 14px; font-weight: 600; margin: 4px 0; }
+        .branding-banner .phone { font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .branding-banner .phone span { background: white; color: var(--whatsapp-dark); padding: 2px 8px; border-radius: 12px; font-size: 14px; }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 25px 20px 35px;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.15);
+            margin-bottom: -20px;
+        }
+        header h1 { font-size: 24px; font-weight: 800; letter-spacing: 1px; }
+
+        /* Container & Views */
+        .container { padding: 0 15px; position: relative; z-index: 10; }
+        .view { display: none; opacity: 0; animation: slideUp 0.4s ease forwards; }
+        .view.active { display: block; }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.02);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,0.06); }
+        .card-header { font-size: 16px; font-weight: 700; margin-bottom: 15px; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+        .card-header::before { content: ''; width: 4px; height: 18px; background: var(--secondary); border-radius: 4px; display: inline-block; }
+
+        /* Typography */
+        p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+        .bold-note { font-weight: 700; color: var(--text-main); font-size: 13px; background: #FFFBEB; border-left: 3px solid var(--warning); padding: 10px; border-radius: 6px; margin: 10px 0; }
+
+        /* Inputs & Buttons */
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 15px;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            font-size: 14px;
+            background: #F9FAFB;
+            transition: all 0.2s;
+            outline: none;
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1); }
+        
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3);
+        }
+        .btn:active { transform: scale(0.96); box-shadow: 0 2px 8px rgba(79, 70, 229, 0.2); }
+        .btn.success { background: linear-gradient(135deg, var(--success), #059669); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+        .btn.danger { background: linear-gradient(135deg, var(--danger), #DC2626); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3); }
+        .btn.disabled { background: #D1D5DB; color: #6B7280; box-shadow: none; cursor: not-allowed; pointer-events: none; }
+        
+        .btn-small { padding: 8px 15px; font-size: 12px; border-radius: 8px; width: auto; box-shadow: none; }
+
+        /* Video List Styles */
+        .video-item { background: #F9FAFB; border-radius: 16px; padding: 18px; margin-bottom: 15px; border: 1px solid #E5E7EB; }
+        .video-link { display: block; word-break: break-all; color: var(--primary); font-size: 14px; font-weight: 500; margin-bottom: 12px; text-decoration: none; }
+        .badges-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 15px; }
+        .badge { background: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; border: 1px solid #E5E7EB; color: var(--text-main); display: flex; align-items: center; gap: 4px; }
+        .badge.reward { background: #FEF3C7; border-color: var(--warning); color: #B45309; }
+        .badge.time { background: #E0E7FF; border-color: var(--primary); color: var(--primary-dark); }
+        .badge.status { background: #DEF7EC; border-color: var(--success); color: #046C4E; }
+
+        /* Image Upload Grid */
+        .upload-area { border: 2px dashed #CBD5E1; border-radius: 12px; padding: 20px; text-align: center; background: white; margin-bottom: 15px; position: relative; }
+        .upload-area input[type=file] { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+        .preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px; }
+        .preview-img { width: 100%; height: 80px; object-fit: cover; border-radius: 8px; border: 1px solid #E5E7EB; animation: scaleIn 0.3s ease; }
+
+        @keyframes scaleIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* Stats Grid */
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: white; padding: 20px; border-radius: 16px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid #F3F4F6; }
+        .stat-card h3 { font-size: 26px; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
+        .stat-card p { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        /* Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); display: flex; justify-content: space-around; padding: 12px 5px 15px; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); z-index: 100; border-top: 1px solid rgba(0,0,0,0.05); }
+        .nav-item { text-align: center; color: var(--text-muted); flex: 1; cursor: pointer; font-size: 11px; font-weight: 600; transition: color 0.2s; }
+        .nav-item.active { color: var(--primary); }
+        .nav-icon { font-size: 22px; display: block; margin-bottom: 4px; transition: transform 0.2s; }
+        .nav-item.active .nav-icon { transform: translateY(-3px) scale(1.1); }
+
+        /* Toast Notifications */
+        #toast-container { position: fixed; top: 80px; left: 50%; transform: translateX(-50%); z-index: 2000; display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 400px; pointer-events: none; }
+        .toast { background: rgba(17, 24, 39, 0.95); color: white; padding: 14px 20px; border-radius: 12px; font-size: 14px; font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,0.2); animation: toastIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; backdrop-filter: blur(5px); }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes toastOut { to { opacity: 0; transform: translateY(-20px); } }
+
+        /* Loaders */
+        .spinner-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); backdrop-filter: blur(4px); z-index: 3000; display: flex; flex-direction: column; align-items: center; justify-content: center; display: none; }
+        .spinner { width: 40px; height: 40px; border: 4px solid #E5E7EB; border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 10px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .admin-proof-img { width: 100%; max-height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; }
+        .proof-gallery-admin { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+        .admin-flex { display: flex; gap: 10px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <!-- Top Branding -->
+    <div class="branding-banner" onclick="window.location.href='https://wa.me/923241704372'">
+        <div class="tagline">App Development Service</div>
+        <div class="title">Apni Customized Apps banwane ke liye WhatsApp karein</div>
+        <div class="phone">📞 03241704372 <span>Chat Now</span></div>
+    </div>
+
+    <header>
+        <h1>WATCH & EARN</h1>
+    </header>
+
+    <div class="container" id="main-content">
+        
+        <!-- HOME VIEW -->
+        <div id="view-home" class="view active">
+            <div class="card" style="text-align: center; margin-top: 20px;">
+                <div style="font-size: 50px; margin-bottom: 15px; animation: scaleIn 0.5s ease;">🎁</div>
+                <h2 style="font-size: 22px; margin-bottom: 10px;">Welcome to the Platform!</h2>
+                <p style="margin-bottom: 20px;">Watch YouTube videos, upload your proofs, and earn real coins easily.</p>
+                <button class="btn" onclick="switchTab('earn')">START EARNING NOW 🚀</button>
+            </div>
+            <div class="card">
+                <div class="card-header">How to Earn?</div>
+                <ul style="margin-left: 20px; color: var(--text-muted); font-size: 14px; line-height: 2;">
+                    <li>Go to the <b>Earn</b> section.</li>
+                    <li>Click <b>WATCH</b> to open the video.</li>
+                    <li>Watch until the required timer finishes.</li>
+                    <li>Follow the admin's bold instructions (Like/Subscribe).</li>
+                    <li>Take screenshots as proof.</li>
+                    <li>Upload screenshots and submit.</li>
+                    <li>Wait for admin approval to receive coins!</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- EARN VIEW -->
+        <div id="view-earn" class="view">
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">Available Videos</div>
+                <div id="videos-container"></div>
+            </div>
+        </div>
+
+        <!-- WALLET VIEW -->
+        <div id="view-wallet" class="view">
+            <div class="card" style="margin-top: 20px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; text-align: center; border: none;">
+                <p style="color: rgba(255,255,255,0.8); font-weight: 600;">Total Balance</p>
+                <h1 style="font-size: 48px; margin: 10px 0;" id="wallet-balance">50</h1>
+                <p style="color: rgba(255,255,255,0.8); font-size: 14px;">Coins</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="stat-watched">0</h3>
+                    <p>Watched</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="stat-pending">0</h3>
+                    <p>Pending</p>
+                </div>
+                <div class="stat-card" style="grid-column: span 2;">
+                    <h3 id="stat-ref">0</h3>
+                    <p>Referral Coins Earned</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Withdraw Funds</div>
+                <p style="margin-bottom: 15px; font-size: 13px;">Minimum withdrawal is <b>2500 coins</b>. 2500 coins will be deducted upon submission.</p>
+                <input type="text" id="wd-name" placeholder="Full Name">
+                <select id="wd-method">
+                    <option value="" disabled selected>Select Payment Method</option>
+                    <option value="EasyPaisa">EasyPaisa</option>
+                    <option value="JazzCash">JazzCash</option>
+                </select>
+                <input type="number" id="wd-phone" placeholder="Mobile Account Number">
+                <button class="btn success" onclick="submitWithdrawal()">SUBMIT REQUEST 💸</button>
+            </div>
+        </div>
+
+        <!-- PROFILE VIEW -->
+        <div id="view-profile" class="view">
+            <div class="card" style="text-align: center; margin-top: 20px;">
+                <div style="width: 80px; height: 80px; background: #E0E7FF; color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; margin: 0 auto 15px;">👤</div>
+                <h2 id="profile-userid" style="margin-bottom: 5px;">USERXXXX</h2>
+                <p>Your Unique ID</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Invite & Earn</div>
+                <p style="margin-bottom: 15px;">Get <b>500 coins</b> for every friend who joins using your code!</p>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <input type="text" id="ref-code-display" readonly style="margin: 0; font-weight: bold; text-align: center; color: var(--primary);">
+                    <button class="btn btn-small" onclick="copyRefCode()" style="width: 80px;">COPY</button>
+                </div>
+                <button class="btn" style="background: var(--text-main);" onclick="shareApp()">SHARE WITH FRIENDS 🔗</button>
+            </div>
+
+            <div class="card">
+                <button class="btn" style="background: transparent; color: var(--text-main); border: 2px solid #E5E7EB; box-shadow: none;" onclick="switchTab('admin-login')">⚙️ ADMIN PANEL</button>
+            </div>
+        </div>
+
+        <!-- ADMIN LOGIN VIEW -->
+        <div id="view-admin-login" class="view">
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">Admin Access</div>
+                <p style="margin-bottom: 15px;">Enter security PIN to access the admin dashboard.</p>
+                <input type="password" id="admin-pass" placeholder="Enter PIN">
+                <button class="btn" onclick="loginAdmin()">LOGIN TO DASHBOARD</button>
+                <button class="btn" style="background: transparent; color: var(--text-muted); box-shadow: none; margin-top: 10px;" onclick="switchTab('profile')">CANCEL</button>
+            </div>
+        </div>
+
+        <!-- ADMIN PANEL VIEW -->
+        <div id="view-admin-panel" class="view">
+            <div class="card" style="margin-top: 20px; background: #111827; color: white;">
+                <h2 style="font-size: 18px;">Admin Dashboard</h2>
+                <p style="color: #9CA3AF;">Manage videos, proofs, and withdrawals.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Add New YouTube Link</div>
+                <input type="url" id="admin-yt-link" placeholder="YouTube Video URL">
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="admin-reward" placeholder="Reward (50-500)">
+                    <input type="number" id="admin-time" placeholder="Watch Time (Mins)">
+                </div>
+                <textarea id="admin-desc" rows="2" placeholder="Important Notes / Instructions (e.g. Like and Subscribe)"></textarea>
+                <button class="btn success" onclick="adminAddVideo()">PUBLISH VIDEO 📌</button>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Pending Proof Submissions</div>
+                <div id="admin-proofs-container"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Withdrawal Requests</div>
+                <div id="admin-withdraw-container"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">Manage Active Links</div>
+                <div id="admin-links-container"></div>
+            </div>
+
+            <button class="btn danger" style="margin-bottom: 30px;" onclick="switchTab('profile')">EXIT ADMIN PANEL</button>
+        </div>
+
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="switchTab('home')" id="nav-home">
+            <span class="nav-icon">🏠</span> Home
+        </div>
+        <div class="nav-item" onclick="switchTab('earn')" id="nav-earn">
+            <span class="nav-icon">▶️</span> Earn
+        </div>
+        <div class="nav-item" onclick="switchTab('wallet')" id="nav-wallet">
+            <span class="nav-icon">💳</span> Wallet
+        </div>
+        <div class="nav-item" onclick="switchTab('profile')" id="nav-profile">
+            <span class="nav-icon">👤</span> Profile
+        </div>
+    </div>
+
+    <!-- Toast & Loaders -->
+    <div id="toast-container"></div>
+    <div class="spinner-overlay" id="loader">
+        <div class="spinner"></div>
+        <p style="font-weight: 600; color: var(--text-main);">Processing Images...</p>
+    </div>
+
+    <!-- PASTE PART 2 HERE -->
+
+</body>
+</html>
+<script>
+    // --- DATABASE & STATE (LocalStorage) ---
+    let user = JSON.parse(localStorage.getItem('we_user')) || null;
+    let videos = JSON.parse(localStorage.getItem('we_videos')) ||[];
+    let tasks = JSON.parse(localStorage.getItem('we_tasks')) || {}; 
+    let proofs = JSON.parse(localStorage.getItem('we_proofs')) ||[];
+    let withdrawals = JSON.parse(localStorage.getItem('we_withdrawals')) ||[];
+
+    // Temporary storage for images being uploaded per video
+    let currentUploads = {};
+
+    // --- SYSTEM INITIALIZATION ---
+    function initApp() {
+        if (!user) {
+            user = {
+                id: 'USER' + Math.floor(10000 + Math.random() * 90000),
+                coins: 50,
+                videosWatched: 0,
+                pendingApprovals: 0,
+                refCoins: 0
+            };
+            saveUser();
+        }
+        
+        // Setup UI Data
+        document.getElementById('profile-userid').innerText = user.id;
+        document.getElementById('ref-code-display').value = user.id;
+        updateWalletUI();
+        
+        // Start Global Timer Checker
+        setInterval(updateEarnTimers, 1000);
+        
+        // Listen for visibility changes to fix background timer issues
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) updateEarnTimers();
+        });
+    }
+
+    function saveUser() { localStorage.setItem('we_user', JSON.stringify(user)); }
+    function saveVideos() { localStorage.setItem('we_videos', JSON.stringify(videos)); }
+    function saveTasks() { localStorage.setItem('we_tasks', JSON.stringify(tasks)); }
+    function saveProofs() { localStorage.setItem('we_proofs', JSON.stringify(proofs)); }
+    function saveWithdrawals() { localStorage.setItem('we_withdrawals', JSON.stringify(withdrawals)); }
+
+    // --- UI UTILITIES ---
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'toast';
+        toast.style.borderLeft = `4px solid ${type === 'success' ? '#10B981' : '#EF4444'}`;
+        toast.innerText = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.animation = 'toastOut 0.3s forwards';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+
+    function toggleLoader(show) {
+        document.getElementById('loader').style.display = show ? 'flex' : 'none';
+    }
+
+    // --- NAVIGATION ---
+    function switchTab(tabId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        
+        document.getElementById('view-' + tabId).classList.add('active');
+        
+        const navItem = document.getElementById('nav-' + tabId);
+        if(navItem) navItem.classList.add('active');
+
+        if(tabId === 'earn') renderEarnVideos();
+        if(tabId === 'wallet') updateWalletUI();
+        if(tabId === 'admin-panel') renderAdminPanel();
+    }
+
+    function extractVideoId(url) {
+        let match = url.match(/(?:youtu\.be\/|youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/);
+        return match ? match[1] : null;
+    }
+
+    // --- EARN SYSTEM ---
+    function renderEarnVideos() {
+        const container = document.getElementById('videos-container');
+        container.innerHTML = '';
+
+        if (videos.length === 0) {
+            container.innerHTML = '<p style="text-align:center;">No videos available right now. Check back later!</p>';
+            return;
+        }
+
+        videos.forEach(vid => {
+            const task = tasks[vid.id] || { status: 'new' };
+            
+            let html = `
+                <div class="video-item" id="video-card-${vid.id}">
+                    <p style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: #9CA3AF;">YouTube Link:</p>
+                    <a class="video-link" href="${vid.url}" target="_blank">${vid.url}</a>
+                    
+                    <div class="badges-row">
+                        <div class="badge reward">🪙 ${vid.reward} Coins</div>
+                        <div class="badge time">⏱️ ${vid.time} Mins</div>
+                    </div>
+                    
+                    ${vid.desc ? `<div class="bold-note">📌 IMPORTANT NOTE:<br>${vid.desc}</div>` : ''}
+            `;
+
+            if (task.status === 'new') {
+                html += `<button class="btn" onclick="startWatch('${vid.id}', '${vid.url}')">▶️ WATCH NOW</button>`;
+            } 
+            else if (task.status === 'watching') {
+                html += `<button id="btn-watch-${vid.id}" class="btn disabled">⏳ WATCHING...</button>`;
+            } 
+            else if (task.status === 'upload_ready') {
+                html += `
+                    <div style="background: white; padding: 15px; border-radius: 12px; margin-top: 15px; border: 1px solid #E5E7EB;">
+                        <h4 style="margin-bottom: 10px; font-size: 14px; color: var(--primary);">Upload Proof</h4>
+                        <div class="upload-area">
+                            <span style="font-size: 24px;">📸</span><br>
+                            <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">Tap to select screenshots</span>
+                            <input type="file" multiple accept="image/*" onchange="handleMultipleUploads(event, '${vid.id}')" />
+                        </div>
+                        <div id="preview-${vid.id}" class="preview-grid"></div>
+                        <textarea id="desc-${vid.id}" rows="2" placeholder="Optional description (e.g., Liked and Subscribed!)" style="margin-top: 10px;"></textarea>
+                        <button class="btn success" onclick="submitFinalProof('${vid.id}')">📤 SUBMIT PROOF</button>
+                    </div>
+                `;
+            } 
+            else if (task.status === 'pending_approval') {
+                html += `<div class="badge status" style="justify-content: center; padding: 10px;">⏳ PENDING ADMIN APPROVAL</div>`;
+            } 
+            else if (task.status === 'approved') {
+                html += `<div class="badge status" style="justify-content: center; padding: 10px; background: #D1FAE5;">✅ REWARD CLAIMED</div>`;
+            }
+
+            html += `</div>`;
+            container.innerHTML += html;
+        });
+        
+        updateEarnTimers();
+    }
+
+    function startWatch(id, url) {
+        const ytId = extractVideoId(url);
+        
+        // Deep linking logic
+        if (ytId) {
+            window.location.href = 'youtube://watch?v=' + ytId;
+            setTimeout(() => { 
+                if(!document.hidden) window.open(url, '_blank'); 
+            }, 1000);
+        } else {
+            window.open(url, '_blank');
+        }
+
+        tasks[id] = { status: 'watching', startTime: Date.now() };
+        saveTasks();
+        renderEarnVideos();
+        showToast("Timer Started! Watch the full video.", "success");
+    }
+
+    function updateEarnTimers() {
+        if (!document.getElementById('view-earn').classList.contains('active')) return;
+
+        let requiresRender = false;
+        videos.forEach(vid => {
+            const task = tasks[vid.id];
+            if (task && task.status === 'watching') {
+                const elapsed = Date.now() - task.startTime;
+                const reqMs = vid.time * 60 * 1000;
+                const btn = document.getElementById(`btn-watch-${vid.id}`);
+                
+                if (elapsed >= reqMs) {
+                    task.status = 'upload_ready';
+                    requiresRender = true;
+                } else {
+                    if (btn) {
+                        const left = Math.ceil((reqMs - elapsed) / 1000);
+                        const m = Math.floor(left / 60);
+                        const s = left % 60;
+                        btn.innerText = `⏳ WATCHING... (${m}:${s < 10 ? '0' : ''}${s})`;
+                    }
+                }
+            }
+        });
+
+        if (requiresRender) {
+            saveTasks();
+            renderEarnVideos();
+            showToast("Timer Complete! You can now upload proof.", "success");
+        }
+    }
+
+    // --- PROOF UPLOAD SYSTEM ---
+    async function handleMultipleUploads(event, vidId) {
+        const files = event.target.files;
+        if (!files.length) return;
+        
+        toggleLoader(true);
+        currentUploads[vidId] =[];
+        const previewCont = document.getElementById(`preview-${vidId}`);
+        previewCont.innerHTML = '';
+
+        for (let i = 0; i < files.length; i++) {
+            try {
+                const base64 = await resizeImage(files[i]);
+                currentUploads[vidId].push(base64);
+                previewCont.innerHTML += `<img src="${base64}" class="preview-img" />`;
+            } catch (e) {
+                console.error("Image process failed", e);
+            }
+        }
+        toggleLoader(false);
+    }
+
+    function resizeImage(file) {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 400; // Extreme compression for LocalStorage limits
+                    let scale = MAX_WIDTH / img.width;
+                    if(scale > 1) scale = 1;
+                    
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.4)); // 40% quality
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function submitFinalProof(vidId) {
+        const images = currentUploads[vidId] ||[];
+        const userDesc = document.getElementById(`desc-${vidId}`).value;
+
+        if (images.length === 0) {
+            return showToast("Please upload at least one screenshot!", "error");
+        }
+
+        const vid = videos.find(v => v.id == vidId);
+        
+        try {
+            proofs.push({
+                id: Date.now(),
+                userId: user.id,
+                videoId: vidId,
+                url: vid.url,
+                reward: vid.reward,
+                images: images,
+                userDesc: userDesc
+            });
+            
+            tasks[vidId].status = 'pending_approval';
+            user.pendingApprovals++;
+            
+            saveProofs();
+            saveTasks();
+            saveUser();
+            
+            delete currentUploads[vidId]; // clear memory
+            showToast("Proof submitted! Waiting for Admin Approval.");
+            renderEarnVideos();
+        } catch(e) {
+            showToast("Storage Full! Admin needs to clear old proofs.", "error");
+        }
+    }
+
+    // --- WALLET & WITHDRAWAL ---
+    function updateWalletUI() {
+        document.getElementById('wallet-balance').innerText = user.coins;
+        document.getElementById('stat-watched').innerText = user.videosWatched;
+        document.getElementById('stat-pending').innerText = user.pendingApprovals;
+        document.getElementById('stat-ref').innerText = user.refCoins;
+    }
+
+    function submitWithdrawal() {
+        const name = document.getElementById('wd-name').value;
+        const method = document.getElementById('wd-method').value;
+        const phone = document.getElementById('wd-phone').value;
+
+        if (!name || !method || !phone) return showToast("Please fill all fields.", "error");
+        if (user.coins < 2500) return showToast("Minimum 2500 coins required.", "error");
+
+        user.coins -= 2500;
+        withdrawals.push({
+            id: Date.now(),
+            userId: user.id,
+            name: name,
+            method: method,
+            phone: phone,
+            coins: 2500,
+            status: 'PENDING'
+        });
+
+        saveUser();
+        saveWithdrawals();
+        updateWalletUI();
+
+        document.getElementById('wd-name').value = '';
+        document.getElementById('wd-phone').value = '';
+        document.getElementById('wd-method').value = '';
+        showToast("Withdrawal Request Submitted!");
+    }
+
+    // --- REFERRAL SYSTEM ---
+    function copyRefCode() {
+        const input = document.getElementById('ref-code-display');
+        input.select();
+        document.execCommand("copy");
+        showToast("Referral Code Copied!");
+    }
+
+    function shareApp() {
+        const text = `Use my code ${user.id} in Watch & Earn app to get free coins! Apni Customized Apps banwane ke liye WhatsApp karein: 03241704372`;
+        if (navigator.share) {
+            navigator.share({ title: 'Watch & Earn', text: text });
+        } else {
+            showToast("Share API not supported on this browser.", "error");
+        }
+    }
+
+    // --- ADMIN PANEL ---
+    function loginAdmin() {
+        const pass = document.getElementById('admin-pass').value;
+        if (pass === '2547') {
+            document.getElementById('admin-pass').value = '';
+            switchTab('admin-panel');
+            showToast("Welcome Admin");
+        } else {
+            showToast("Incorrect PIN", "error");
+        }
+    }
+
+    function renderAdminPanel() {
+        // PROOFS
+        const proofsCont = document.getElementById('admin-proofs-container');
+        proofsCont.innerHTML = '';
+        if (proofs.length === 0) proofsCont.innerHTML = '<p>No pending proofs.</p>';
+        
+        proofs.forEach(p => {
+            let imgsHtml = p.images.map(img => `<img src="${img}" class="admin-proof-img"/>`).join('');
+            
+            proofsCont.innerHTML += `
+                <div class="video-item">
+                    <p><b>User:</b> ${p.userId}</p>
+                    <p><b>Link:</b> <a href="${p.url}" target="_blank">Video URL</a></p>
+                    <p><b>Reward:</b> <span class="badge reward" style="display:inline-block;">${p.reward} Coins</span></p>
+                    ${p.userDesc ? `<p style="margin: 10px 0; background: #FFF; padding: 10px; border-radius: 8px;"><b>Note:</b> ${p.userDesc}</p>` : ''}
+                    <div class="proof-gallery-admin">${imgsHtml}</div>
+                    <div class="admin-flex">
+                        <button class="btn success" onclick="adminApprove(${p.id})">APPROVE</button>
+                        <button class="btn danger" onclick="adminReject(${p.id})">REJECT</button>
+                    </div>
+                </div>
+            `;
+        });
+
+        // WITHDRAWALS
+        const wdCont = document.getElementById('admin-withdraw-container');
+        wdCont.innerHTML = '';
+        if (withdrawals.length === 0) wdCont.innerHTML = '<p>No withdrawal requests.</p>';
+
+        withdrawals.forEach(w => {
+            const isPaid = w.status === 'PAID';
+            wdCont.innerHTML += `
+                <div class="video-item">
+                    <p><b>Name:</b> ${w.name}</p>
+                    <p><b>Phone:</b> ${w.phone} (${w.method})</p>
+                    <p><b>Coins:</b> ${w.coins}</p>
+                    <p style="margin-top: 5px;"><b>Status:</b> <span class="badge ${isPaid ? 'status' : 'reward'}" style="display:inline-block">${w.status}</span></p>
+                    ${!isPaid ? `<button class="btn success" style="margin-top:15px;" onclick="adminMarkPaid(${w.id})">MARK AS PAID</button>` : ''}
+                </div>
+            `;
+        });
+
+        // LINKS
+        const linksCont = document.getElementById('admin-links-container');
+        linksCont.innerHTML = '';
+        videos.forEach(v => {
+            linksCont.innerHTML += `
+                <div class="video-item">
+                    <p style="word-break: break-all; color: var(--primary); font-weight: 500;">${v.url}</p>
+                    <div class="badges-row" style="margin-top:10px;">
+                        <span class="badge reward">${v.reward} Coins</span>
+                        <span class="badge time">${v.time} Mins</span>
+                    </div>
+                    <button class="btn danger" style="margin-top:10px;" onclick="adminDeleteVideo(${v.id})">DELETE LINK</button>
+                </div>
+            `;
+        });
+    }
+
+    function adminAddVideo() {
+        const url = document.getElementById('admin-yt-link').value;
+        const reward = parseInt(document.getElementById('admin-reward').value);
+        const time = parseInt(document.getElementById('admin-time').value);
+        const desc = document.getElementById('admin-desc').value;
+
+        if (!url || !url.includes("youtu")) return showToast("Invalid YouTube Link", "error");
+        if (!reward || reward < 50 || reward > 500) return showToast("Reward must be 50 - 500", "error");
+        if (!time || time < 1) return showToast("Enter valid watch time (mins)", "error");
+
+        videos.push({ id: Date.now(), url: url, reward: reward, time: time, desc: desc });
+        saveVideos();
+        
+        // Reset form
+        document.getElementById('admin-yt-link').value = '';
+        document.getElementById('admin-reward').value = '';
+        document.getElementById('admin-time').value = '';
+        document.getElementById('admin-desc').value = '';
+        
+        showToast("Video Added Successfully!");
+        renderAdminPanel();
+    }
+
+    function adminDeleteVideo(id) {
+        if(confirm("Are you sure you want to delete this link?")) {
+            videos = videos.filter(v => v.id !== id);
+            saveVideos();
+            renderAdminPanel();
+            showToast("Video Deleted");
+        }
+    }
+
+    function adminApprove(proofId) {
+        const pIndex = proofs.findIndex(p => p.id === proofId);
+        if (pIndex > -1) {
+            const p = proofs[pIndex];
+            
+            if (user.id === p.userId) {
+                user.coins += p.reward;
+                user.videosWatched++;
+                if (user.pendingApprovals > 0) user.pendingApprovals--;
+                tasks[p.videoId].status = 'approved';
+                saveUser();
+                saveTasks();
+            }
+
+            proofs.splice(pIndex, 1);
+            saveProofs();
+            renderAdminPanel();
+            showToast("Approved! Coins Added to User.");
+        }
+    }
+
+    function adminReject(proofId) {
+        if(confirm("Reject this proof?")) {
+            const pIndex = proofs.findIndex(p => p.id === proofId);
+            if (pIndex > -1) {
+                const p = proofs[pIndex];
+                
+                if (user.id === p.userId) {
+                    if (user.pendingApprovals > 0) user.pendingApprovals--;
+                    tasks[p.videoId].status = 'new'; // Reset so they can retry
+                    saveUser();
+                    saveTasks();
+                }
+
+                proofs.splice(pIndex, 1);
+                saveProofs();
+                renderAdminPanel();
+                showToast("Proof Rejected.", "error");
+            }
+        }
+    }
+
+    function adminMarkPaid(wId) {
+        const w = withdrawals.find(x => x.id === wId);
+        if (w) {
+            w.status = 'PAID';
+            saveWithdrawals();
+            renderAdminPanel();
+            showToast("Marked as Paid!");
+        }
+    }
+
+    // Run Boot
+    window.onload = initApp;
+
+</script>
